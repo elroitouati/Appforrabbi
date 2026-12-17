@@ -28,10 +28,10 @@ Deno.serve(async (req) => {
 
   let body: { topic?: string; fileName?: string; rabbiName?: string };
   try { body = await req.json(); } catch { return fail("bad_request", "בקשה לא תקינה"); }
-  const topic = (body.topic ?? "").slice(0, 600).trim();
+  const topic = (body.topic ?? "").slice(0, 4000).trim();
   const fileName = (body.fileName ?? "").slice(0, 200);
   const rabbi = (body.rabbiName ?? "הרב יהושע").slice(0, 60);
-  if (!topic && !fileName) return fail("bad_request", "צריך לכתוב במשפט אחד במה עוסק הסרטון");
+  if (!topic && !fileName) return fail("bad_request", "צריך לכתוב מה נאמר בסרטון");
 
   const client = new Anthropic({ apiKey: key });
   try {
@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
       system: SYSTEM.replace("{שם הרב}", rabbi),
       messages: [{
         role: "user",
-        content: `שם הרב: ${rabbi}\nנושא הסרטון (כפי שכתב הרב): ${topic || "לא נמסר"}\nשם הקובץ: ${fileName}`,
+        content: `שם הרב: ${rabbi}\nמה נאמר בסרטון (כפי שכתב או הקריא הרב): ${topic || "לא נמסר"}\nשם הקובץ: ${fileName}`,
       }],
     });
     if (res.stop_reason === "refusal" || !res.parsed_output) {

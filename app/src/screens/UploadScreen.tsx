@@ -18,6 +18,13 @@ const ALL: Platform[] = ["yt", "ig", "tt"];
 
 type Step = "pick" | "edit" | "sending" | "done";
 
+// Used when the AI is off or fails, so the rabbi is never blocked.
+function fallbackCopy(name: string, said = ""): Copy {
+  const t = name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim().slice(0, 100) || "שיעור חדש";
+  const d = said.trim().slice(0, 2000);
+  return { yt: { title: t, description: d }, ig: { caption: d || t }, tt: { caption: t } };
+}
+
 function tomorrowAt8pm() {
   const d = new Date(Date.now() + 864e5);
   d.setHours(20, 0, 0, 0);
@@ -41,6 +48,9 @@ export default function UploadScreen() {
   const [conn, setConn] = useState<Connections | null>(null);
   const [live, setLive] = useState<LiveState>({});
   const [fatal, setFatal] = useState("");
+  const [more, setMore] = useState(false);
+  const [queued, setQueued] = useState(false);
+  const [aiFor, setAiFor] = useState<string | null>(null); // the text the current copy was written from
   const aiReq = useRef(0);
 
   useEffect(() => { connections().then(setConn).catch(() => setConn({ yt: false, ig: false, tt: false })); }, []);
@@ -52,25 +62,30 @@ export default function UploadScreen() {
     const a = r.assets[0];
     const size = a.size ?? new File(a.uri).size ?? 0;
     if (!size) { setPickError("לא הצלחתי לקרוא את הקובץ. נסה לבחור אותו שוב."); return; }
-    setFile({ uri: a.uri, name: a.name, size, mime: a.mimeType ?? "video/mp4" });
+    const f = { uri: a.uri, name: a.name, size, mime: a.mimeType ?? "video/mp4" };
+    setFile(f);
+    setCopy(fallbackCopy(f.name));
     setStep("edit");
   }
 
-  async function runAi() {
-    if (!file) return;
+  async function runAi(f: PickedFile | null = file) {
+    if (!f) return;
     const id = ++aiReq.current;
     setAi({ busy: true, error: "" });
     try {
-      const out = await writeCopy(topic, file.name);
+      const out = await writeCopy(topic, f.name);
       if (id !== aiReq.current) return; // stopped or replaced
       setCopy(out);
+      setAiFor(topic);
       setAi({ busy: false, error: "" });
     } catch (e) {
       if (id !== aiReq.current) return;
+      setCopy(fallbackCopy(f.name, topic));
+      setAiFor(topic);
       setAi({ busy: false, error: e instanceof AppError ? e.message : "ה-AI לא זמין כרגע. אפשר לכתוב ידנית." });
     }
   }
-  const stopAi = () => { aiReq.current++; setAi({ busy: false, error: "" }); };
+  const stopAi = () => { aiReq.current++; setQueued(false); setAi({ busy: false, error: "" }); };
 
   function openDue() {
     if (RN.OS === "android") {
@@ -90,17 +105,25 @@ export default function UploadScreen() {
   const platforms = ALL.filter((p) => chosen[p]);
   const notConnected = conn ? platforms.filter((p) => !conn[p]) : [];
   const dueInPast = when === "later" && due.getTime() <= Date.now() + 60_000;
-  const titleMissing = chosen.yt && !copy.yt.title.trim();
-  const blocked = !platforms.length ? "צריך לבחור לפחות רשת אחת"
+  const titleMissing = chosen.yt && aiFor !== null && !copy.yt.title.trim();
+  const blocked = !topic.trim() ? "קודם כותבים מה נאמר בסרטון"
+    : !platforms.length ? "צריך לבחור לפחות רשת אחת"
     : dueInPast ? "צריך לבחור מועד עתידי"
     : titleMissing ? "צריך כותרת ליוטיוב"
     : notConnected.length ? `${notConnected.map((p) => PF_NAME[p]).join(" ו")} עוד לא מחובר${notConnected.length > 1 ? "ים" : ""}`
     : "";
   const n = platforms.length;
-  const label = blocked || `${when === "later" ? "תזמון" : "העלאה עכשיו"} ל-${n === 1 ? "רשת אחת" : `${n} רשתות`}`;
+  const where = n === 3 ? "לכל הרשתות" : n === 1 ? "לרשת אחת" : `ל-${n} רשתות`;
+  const label = blocked || (queued ? "כותב כותרת ותיאור ושולח…" : `${when === "later" ? "תזמון" : "שליחה"} ${where}`);
+
+  // Pressed while the AI is still writing: send as soon as it finishes.
+  useEffect(() => { if (queued && !ai.busy) { setQueued(false); send(); } }, [queued, ai.busy]);
 
   async function send() {
     if (!file || blocked) return;
+    if (ai.busy) { setQueued(true); return; }
+    // The text changed since the copy was written (or nothing written yet): write first, then send.
+    if (aiFor !== topic) { setQueued(true); runAi(); return; }
     setStep("sending");
     setFatal("");
     await activateKeepAwakeAsync().catch(() => {});
@@ -123,6 +146,7 @@ export default function UploadScreen() {
   function reset() {
     setStep("pick"); setFile(null); setTopic(""); setCopy(EMPTY); setTab("yt"); setLive({});
     setWhen("now"); setDue(tomorrowAt8pm()); setService("up"); setFatal(""); setAi({ busy: false, error: "" });
+    setMore(false); setQueued(false); setAiFor(null); aiReq.current++;
   }
 
   // ---------- pick ----------
@@ -131,7 +155,7 @@ export default function UploadScreen() {
       <ScrollView contentContainerStyle={{ padding: space.xl, gap: space.xl }}>
         <View style={{ gap: 6 }}>
           <T size={36} weight="black">סרטון חדש</T>
-          <T color={c.ink2}>בוחרים את הקובץ הסופי, בודקים כותרת ותיאור, ומעלים עכשיו או במועד אחר.</T>
+          <T color={c.ink2}>בוחרים את הסרטון הערוך ולוחצים על כפתור אחד. כותבים במה עוסק הסרטון, ו-AI כותב ממנו כותרת ותיאור.</T>
         </View>
         <Pressable onPress={pick} accessibilityRole="button" accessibilityLabel="בחירת סרטון"
           style={({ pressed }) => ({
@@ -209,16 +233,34 @@ export default function UploadScreen() {
       </Panel>
 
       <Panel>
+        <Field label="מה נאמר בסרטון?" value={topic} onChangeText={setTopic} multiline
+          placeholder="מקלידים או מקריאים בעזרת המיקרופון שבמקלדת. כמה משפטים מספיקים." />
+        <T size={13} color={c.ink3}>מזה ה-AI כותב כותרת ותיאור לכל רשת.</T>
+        {ai.busy ? <T size={14} weight="bold" color={c.ink2} style={{ marginTop: space.s }}>כותב כותרת ותיאור לכל רשת…</T>
+          : ai.error ? <T size={14} weight="bold" color={c.brick} style={{ marginTop: space.s }}>{`${ai.error} הכותרת תהיה שם הקובץ.`}</T> : null}
+      </Panel>
+
+      {fatal ? <T weight="bold" color={c.brick}>{fatal}</T> : null}
+      <Button label={label} onPress={send} disabled={!!blocked || queued} big />
+      {!blocked && when === "later" ? (
+        <T size={13} color={c.ink3} center>{`יעלה ב-${fmtDate(due)} בשעה ${fmtTime(due)}`}</T>
+      ) : null}
+
+      <Pressable onPress={() => setMore((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: more }}
+        style={{ minHeight: 48, flexDirection: "row", alignItems: "center", gap: space.s, borderTopWidth: 1, borderColor: c.line, marginTop: space.s }}>
+        <T weight="bold" color={c.ink2} style={{ flex: 1 }}>בדיקה ועריכה לפני השליחה (לא חובה)</T>
+        <T weight="bold" color={c.ink2} ltr>{more ? "▴" : "▾"}</T>
+      </Pressable>
+
+      {more ? <>
+      <Panel>
         <View style={{ flexDirection: "row", alignItems: "center", gap: space.s }}>
           <T size={20} weight="black" style={{ flex: 1 }}>כותרת ותיאור</T>
           {ai.busy
             ? <Button kind="ghost" label="עצירה" onPress={stopAi} style={{ minHeight: 40 }} />
-            : <Button kind="ghost" label={copy.yt.title ? "כתיבה מחדש" : "כתיבה עם AI"} onPress={runAi} style={{ minHeight: 40 }} />}
+            : <Button kind="ghost" label={copy.yt.title ? "כתיבה מחדש" : "כתיבה עם AI"} onPress={() => runAi()} style={{ minHeight: 40 }} />}
         </View>
-        <Field label="במה עוסק הסרטון? (משפט אחד, עוזר ל-AI)" value={topic} onChangeText={setTopic}
-          placeholder="למשל: למה מדליקים נר חנוכה דווקא בפתח הבית" returnKeyType="done" onSubmitEditing={runAi} />
-        {ai.busy ? <T size={14} color={c.ink2} style={{ marginTop: space.s }}>ה-AI כותב…</T> : null}
-        {ai.error ? <T size={14} weight="bold" color={c.brick} style={{ marginTop: space.s }}>{ai.error}</T> : null}
+        {aiFor === null && !ai.busy ? <T size={14} color={c.ink2} style={{ marginTop: space.s }}>כותבים קודם מה נאמר בסרטון ולוחצים על ״כתיבה עם AI״, או כותבים כאן ידנית.</T> : null}
 
         <View style={{ flexDirection: "row", borderBottomWidth: 1, borderColor: c.line, marginTop: space.l }} accessibilityRole="tablist">
           {ALL.map((p) => (
@@ -281,13 +323,8 @@ export default function UploadScreen() {
           <Label>סוג שירות</Label>
           <Seg value={service} onChange={setService} options={[["up", "העלאה בלבד"], ["social", "כולל ניהול סושיאל"]]} />
         </View>
-
-        {fatal ? <T weight="bold" color={c.brick} style={{ marginTop: space.l }}>{fatal}</T> : null}
-        <Button label={label} onPress={send} disabled={!!blocked || ai.busy} big style={{ marginTop: space.xl }} />
-        {!blocked && when === "later" ? (
-          <T size={13} color={c.ink3} center style={{ marginTop: space.s }}>{`יעלה ב-${fmtDate(due)} בשעה ${fmtTime(due)}`}</T>
-        ) : null}
       </Panel>
+      </> : null}
     </ScrollView>
   );
 }
