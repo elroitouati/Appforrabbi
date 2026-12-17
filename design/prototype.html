@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מעלה הסרטונים</title>
+<meta name="claude:search" content="אב טיפוס של כלי בעברית להעלאת סרטונים לרשתות: מסך העלאה שבו מעלים קובץ וידאו, מקבלים כותרת ותיאור שנכתבו ב-AI ובוחרים להעלות עכשיו או לתזמן ליוטיוב, אינסטגרם וטיקטוק. דשבורד ניהול עם טבלת סרטונים, סטטוס לכל רשת וחישוב תשלום חודשי לפי מחיר לסרטון. עיצוב נקי על רקע אבן עם טבלה גדולה, דומה לכלי תזמון פוסטים כמו Buffer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e7e4df,#171513);
+--panel:light-dark(#ffffff,#211e1b);
+--panel-2:light-dark(#f4f2ee,#2a2622);
+--line:light-dark(rgba(21,19,15,.12),rgba(236,232,226,.12));
+--line-2:light-dark(rgba(21,19,15,.22),rgba(236,232,226,.22));
+--ink:light-dark(#15130f,#ece8e2);
+--ink-2:light-dark(rgba(21,19,15,.68),rgba(236,232,226,.70));
+--ink-3:light-dark(rgba(21,19,15,.50),rgba(236,232,226,.50));
+--brick:light-dark(#b8321b,#e5694f);
+--brick-soft:light-dark(rgba(184,50,27,.09),rgba(229,105,79,.14));
+--on-ink:light-dark(#ffffff,#15130f);
+--ok:light-dark(#2f6b3a,#7fbf86);
+--r-s:8px;--r-m:12px;--r-l:18px;
+--ease:cubic-bezier(.2,0,0,1);--ease-out:cubic-bezier(.16,1,.3,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.58 'Heebo','Arial Hebrew',system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.scroll{overflow-x:auto}
+.num,bdi.n{font-variant-numeric:tabular-nums;unicode-bidi:isolate;direction:ltr;display:inline-block}
+:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.15;font-weight:800}
+p{margin:0}
+
+/* shell */
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px clamp(16px,4vw,40px);border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;margin-inline-end:auto}
+.brand i{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center}
+.brand i svg{width:14px;height:14px;fill:var(--on-ink)}
+nav{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
+nav a{padding:8px 16px;border-radius:999px;text-decoration:none;color:var(--ink-2);font-weight:500;font-size:15px;min-height:40px;display:flex;align-items:center;transition:background .15s var(--ease),color .15s var(--ease)}
+nav a:hover{color:var(--ink)}
+nav a[aria-current=page]{background:var(--ink);color:var(--on-ink)}
+main{max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 64px}
+.sample{font-size:13px;color:var(--ink-3);margin-top:10px}
+.view{display:none}.view.on{display:block;animation:in .3s var(--ease-out)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+
+/* buttons */
+.btn{border:0;border-radius:var(--r-m);padding:0 20px;min-height:48px;font-weight:700;font-size:16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s var(--ease),opacity .15s var(--ease),background .15s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--ink);color:var(--on-ink)}
+.btn.primary:hover{opacity:.88}
+.btn.ghost{background:transparent;border:1px solid var(--line-2)}
+.btn.ghost:hover{background:var(--panel-2)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.link{background:none;border:0;padding:6px 4px;color:var(--brick);font-weight:700;cursor:pointer;font-size:15px}
+
+/* panels */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-l)}
+.label{font-size:13px;font-weight:700;color:var(--ink-2)}
+
+/* ---------- upload ---------- */
+.up-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.up-grid{grid-template-columns:minmax(0,1fr)}}
+.up-head{margin-bottom:22px}
+.up-head h1{font-size:clamp(30px,4.4vw,46px)}
+.up-head p{color:var(--ink-2);margin-top:8px;max-width:60ch}
+.drop{display:grid;place-items:center;text-align:center;gap:12px;min-height:340px;padding:32px;border:2px dashed var(--line-2);border-radius:var(--r-l);background:var(--panel);cursor:pointer;transition:border-color .15s var(--ease),background .15s var(--ease)}
+.drop:hover,.drop.over{border-color:var(--brick);background:var(--brick-soft)}
+.drop .ic{width:64px;height:64px;border-radius:18px;background:var(--ink);display:grid;place-items:center}
+.drop .ic svg{width:28px;height:28px;stroke:var(--on-ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.drop b{font-size:21px}
+.drop span{color:var(--ink-2)}
+.file{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding:16px;align-items:center}
+.file video,.file .thumb{width:120px;aspect-ratio:9/16;max-height:200px;object-fit:cover;border-radius:var(--r-m);background:var(--panel-2);display:block}
+.file .thumb{display:grid;place-items:center;color:var(--ink-3)}
+.file h3{font-size:18px;word-break:break-word}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--ink-2);font-size:14px;margin-top:6px}
+.keep{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px;border-radius:var(--r-m);background:var(--panel-2);font-size:14px;color:var(--ink-2)}
+.keep svg{flex:none;width:18px;height:18px;stroke:var(--ok);fill:none;stroke-width:2.4;margin-top:2px}
+.keep b{color:var(--ink)}
+.field{display:grid;gap:6px;margin-top:16px}
+.field input[type=text],.field textarea,.field input[type=datetime-local],.field input[type=number]{width:100%;font-size:16px;padding:12px 14px;border:1px solid var(--line-2);border-radius:var(--r-s);background:var(--panel);min-height:48px;line-height:1.55}
+.field textarea{resize:vertical;min-height:120px}
+.field .hint{font-size:13px;color:var(--ink-3)}
+.count{font-size:13px;color:var(--ink-3);text-align:end}
+.count.over{color:var(--brick);font-weight:700}
+
+.ai{padding:20px}
+.ai-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ai-top h2{font-size:20px;margin-inline-end:auto}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:14px}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;min-height:44px;font-weight:700;color:var(--ink-2);cursor:pointer;display:flex;align-items:center;gap:8px;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+.pf{width:18px;height:18px;flex:none}
+.writing{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink-2)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--brick);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.skel{height:14px;border-radius:6px;background:var(--panel-2);margin-top:10px;animation:pulse 1.4s infinite}
+
+.send{padding:20px;position:sticky;top:88px}
+.send h2{font-size:20px}
+.pf-list{display:grid;gap:8px;margin-top:14px}
+.pf-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-m);cursor:pointer;min-height:56px}
+.pf-row:has(input:checked){border-color:var(--ink);background:var(--panel-2)}
+.pf-row input{width:20px;height:20px;accent-color:var(--ink)}
+.pf-row .via{margin-inline-start:auto;font-size:13px;color:var(--ink-3)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--panel-2);border-radius:var(--r-m);padding:4px;margin-top:8px}
+.seg label{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:9px;cursor:pointer;font-weight:700;color:var(--ink-2);text-align:center;padding:4px 8px;font-size:15px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.seg label:has(input:focus-visible){outline:2px solid var(--brick)}
+.send .btn.primary{width:100%;margin-top:20px;min-height:54px;font-size:17px}
+.send .note{font-size:13px;color:var(--ink-3);margin-top:10px;text-align:center}
+
+.finish{padding:40px 24px;text-align:center;display:grid;gap:12px;justify-items:center;max-width:560px;margin:20px auto 0}
+.finish .ic{width:64px;height:64px;border-radius:50%;background:var(--ok);display:grid;place-items:center}
+.finish .ic svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.finish h2{font-size:28px}
+.finish p{color:var(--ink-2)}
+
+/* ---------- dashboard ---------- */
+.dash-top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;margin-bottom:20px}
+@media(max-width:860px){.dash-top{grid-template-columns:minmax(0,1fr)}}
+.earn{padding:24px;background:var(--ink);color:var(--on-ink);border-radius:var(--r-l);display:grid;gap:14px;align-content:space-between}
+.month{display:flex;align-items:center;gap:6px}
+.month button{width:40px;height:40px;border-radius:50%;border:1px solid color-mix(in srgb,var(--on-ink) 25%,transparent);background:none;color:var(--on-ink);cursor:pointer;display:grid;place-items:center}
+.month button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2}
+.month strong{font-size:17px;min-width:9ch;text-align:center}
+.earn .big{font-size:clamp(52px,8vw,84px);font-weight:800;line-height:1}
+.earn .big small{font-size:.45em;font-weight:700;opacity:.7;margin-inline-start:6px}
+.earn .lbl{opacity:.72;font-size:15px}
+.break{display:grid;gap:8px;font-size:15px}
+.break div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid color-mix(in srgb,var(--on-ink) 18%,transparent);padding-top:8px}
+.break span{opacity:.75}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start}
+.stat{padding:18px;display:grid;gap:4px;align-content:start}
+.stat b{font-size:40px;line-height:1;font-weight:800}
+.stat span{color:var(--ink-2);font-size:14px}
+.stat.alert b{color:var(--brick)}
+.stats .wide{grid-column:1/-1;padding:16px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.price-inline{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;color:var(--ink-2)}
+.price-inline b{color:var(--ink)}
+
+.tbl-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 18px;border-bottom:1px solid var(--line)}
+.tbl-head h2{font-size:20px;margin-inline-end:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line-2);background:none;border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer;font-size:14px;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.search{min-height:40px;padding:6px 12px;border:1px solid var(--line-2);border-radius:999px;background:var(--panel);font-size:16px;width:200px}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;font-weight:700;color:var(--ink-2);text-align:start;padding:10px 18px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:14px 18px;border-bottom:1px solid var(--line);vertical-align:middle;text-align:start}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--panel-2)}
+.vt{font-weight:700;line-height:1.4}
+.vf{font-size:13px;color:var(--ink-3);direction:ltr;text-align:end;unicode-bidi:isolate}
+.when{white-space:nowrap}
+.when small{display:block;color:var(--ink-3);font-size:13px}
+.sts{display:flex;gap:6px;flex-wrap:wrap}
+.st{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid var(--line);white-space:nowrap}
+.st .pf{width:15px;height:15px}
+.st.done{background:var(--panel-2)}
+.st.done em{color:var(--ok)}
+.st.sched{border-style:dashed;border-color:var(--line-2)}
+.st.fail{background:var(--brick-soft);border-color:var(--brick);color:var(--brick)}
+.st.up em{color:var(--brick)}
+.st em{font-style:normal}
+.st svg.m{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sum{font-size:13px;color:var(--ink-2);margin-top:6px}
+.sum.fail{color:var(--brick);font-weight:700}
+.sts{flex-wrap:nowrap}
+td select{min-height:40px;border:1px solid var(--line-2);border-radius:var(--r-s);background:var(--panel);padding:4px 8px;font-size:15px}
+.amt{font-weight:800;font-size:17px;white-space:nowrap}
+.empty{padding:48px 20px;text-align:center;display:grid;gap:10px;justify-items:center;color:var(--ink-2)}
+.empty b{color:var(--ink);font-size:19px}
+
+/* ---------- settings ---------- */
+.set-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:start}
+@media(max-width:860px){.set-grid{grid-template-columns:minmax(0,1fr)}}
+.set h1{font-size:clamp(30px,4.4vw,46px);margin-bottom:22px}
+.box{padding:22px}
+.box h2{font-size:20px}
+.box > p{color:var(--ink-2);margin-top:6px;font-size:15px}
+.money{position:relative}
+.money input{padding-inline-end:40px!important;font-size:20px!important;font-weight:700}
+.money i{position:absolute;inset-inline-end:14px;bottom:12px;font-style:normal;color:var(--ink-3);font-weight:700}
+.conn{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.conn:first-of-type{margin-top:12px}
+.conn .pf{width:28px;height:28px}
+.conn div{margin-inline-end:auto}
+.conn small{display:block;color:var(--ink-3);font-size:13px}
+.badge{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--panel-2);color:var(--ink-2);white-space:nowrap}
+.warn{margin-top:14px;padding:14px;border-radius:var(--r-m);background:var(--brick-soft);font-size:14px;color:var(--ink)}
+.warn b{color:var(--brick)}
+
+.toast{visibility:hidden;position:fixed;inset-inline:0;bottom:20px;margin:auto;width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--on-ink);padding:12px 18px;border-radius:var(--r-m);font-weight:500;transform:translateY(120px);transition:transform .3s var(--ease-out);z-index:9}
+.toast.on{transform:none;visibility:visible}
+
+@media(max-width:600px){
+ header{gap:10px}nav{width:100%;justify-content:space-between}nav a{flex:1;justify-content:center;padding:8px 6px}
+ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack tr:last-child{border-bottom:0}.stack td{display:flow-root;border:0;padding:4px 18px;padding-inline-start:calc(18px + 6.5em);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;font-size:13px;color:var(--ink-3);font-weight:700}.stack td:empty{display:none}
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat{padding:14px}.stat b{font-size:30px}
+ .search{width:100%}
+ .file{grid-template-columns:84px minmax(0,1fr)}.file video,.file .thumb{width:84px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="yt" viewBox="0 0 24 24"><rect x="1.5" y="4.5" width="21" height="15" rx="4.5" fill="#e62117"/><path d="M10 8.8v6.4l5.4-3.2z" fill="#fff"/></symbol>
+ <symbol id="ig" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="#d6336c" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#d6336c" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.3" fill="#d6336c"/></symbol>
+ <symbol id="tt" viewBox="0 0 24 24"><path d="M14.5 3v11.2a3.6 3.6 0 1 1-3.1-3.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M14.5 3c.5 2.6 2.2 4.2 5 4.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+</svg>
+
+<header>
+ <div class="brand"><i><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg></i>מעלה הסרטונים</div>
+ <nav aria-label="מסכים">
+  <a href="#upload">העלאת סרטון</a>
+  <a href="#dashboard">דשבורד</a>
+  <a href="#settings">הגדרות</a>
+ </nav>
+</header>
+
+<main>
+<!-- ============ UPLOAD ============ -->
+<section class="view" id="v-upload">
+ <div class="up-head">
+  <h1>סרטון חדש</h1>
+  <p>מעלים את הקובץ הסופי, בודקים את הכותרת והתיאור, ובוחרים להעלות עכשיו או במועד אחר.</p>
+ </div>
+
+ <div id="up-step1">
+  <label class="drop" id="drop" for="file">
+   <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
+   <b>גוררים לכאן את הסרטון הערוך</b>
+   <span>או לוחצים לבחירת קובץ · MP4 או MOV, עד 1GB</span>
+  </label>
+  <input type="file" id="file" accept="video/mp4,video/quicktime,video/*" hidden>
+  <p class="sample">אפשר גם ללחוץ <button class="link" id="demo-file">להמשיך עם סרטון לדוגמה</button></p>
+ </div>
+
+ <div id="up-step2" hidden>
+  <div class="up-grid">
+   <div style="display:grid;gap:20px">
+    <div class="panel">
+     <div class="file">
+      <div id="preview"></div>
+      <div>
+       <h3 id="f-name"></h3>
+       <div class="meta" id="f-meta"></div>
+       <button class="link" id="replace">החלפת קובץ</button>
+      </div>
+     </div>
+     <div class="keep" style="margin:0 16px 16px"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>הקובץ נשלח כמו שהוא.</b> אותו גודל ואותה איכות, בלי דחיסה מצדנו. כל רשת עדיין מעבדת סרטונים בעצמה, כמו בהעלאה ידנית.</span></div>
+    </div>
+
+    <div class="panel ai">
+     <div class="ai-top">
+      <h2>כותרת ותיאור</h2>
+      <span class="writing" id="ai-state" hidden><span class="dot"></span>ה-AI כותב…</span>
+      <button class="btn ghost" id="ai-stop" hidden style="min-height:40px">עצירה</button>
+      <button class="btn ghost" id="ai-go" style="min-height:40px"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg>כתיבה מחדש</button>
+     </div>
+     <div class="field">
+      <label class="label" for="topic">במה עוסק הסרטון? (משפט אחד, עוזר ל-AI)</label>
+      <input type="text" id="topic" placeholder="למשל: למה מדליקים נר חנוכה דווקא בפתח הבית">
+     </div>
+     <div class="tabs" role="tablist" id="tabs"></div>
+     <div id="tab-body"></div>
+    </div>
+   </div>
+
+   <aside class="panel send">
+    <h2>לאן ומתי</h2>
+    <div class="pf-list" id="pf-list"></div>
+    <div class="field">
+     <span class="label">מתי</span>
+     <div class="seg">
+      <label><input type="radio" name="when" id="when-now" value="now" checked>עכשיו</label>
+      <label><input type="radio" name="when" id="when-later" value="later">בתאריך ושעה</label>
+     </div>
+    </div>
+    <div class="field" id="dt-wrap" hidden>
+     <label class="label" for="dt">תאריך ושעה (שעון ישראל)</label>
+     <input type="datetime-local" id="dt">
+    </div>
+    <div class="field">
+     <span class="label">סוג שירות</span>
+     <div class="seg">
+      <label><input type="radio" name="svc" id="svc-up" value="up" checked>העלאה בלבד</label>
+      <label><input type="radio" name="svc" id="svc-social" value="social">כולל ניהול סושיאל</label>
+     </div>
+    </div>
+    <button class="btn primary" id="publish"></button>
+    <p class="note" id="pub-note"></p>
+   </aside>
+  </div>
+ </div>
+
+ <div id="up-step3" hidden>
+  <div class="panel finish">
+   <div class="ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+   <h2 id="done-title"></h2>
+   <p id="done-text"></p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px">
+    <button class="btn primary" id="another">העלאת סרטון נוסף</button>
+    <a class="btn ghost" href="#dashboard" style="text-decoration:none">לדשבורד</a>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ DASHBOARD ============ -->
+<section class="view" id="v-dashboard">
+ <div class="dash-top">
+  <div class="earn">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <span class="lbl">מגיע לך החודש</span>
+    <div class="month">
+     <button id="m-prev" aria-label="חודש קודם"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+     <strong id="m-name"></strong>
+     <button id="m-next" aria-label="חודש הבא"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    </div>
+   </div>
+   <div class="big"><bdi class="n" id="e-total"></bdi><small>₪</small></div>
+   <div class="break" id="e-break"></div>
+  </div>
+  <div class="stats" id="stats"></div>
+ </div>
+
+ <div class="panel">
+  <div class="tbl-head">
+   <h2>כל הסרטונים</h2>
+   <div class="chips" id="filters"></div>
+   <input class="search" id="q" type="search" placeholder="חיפוש לפי שם" aria-label="חיפוש סרטון">
+  </div>
+  <div id="tbl"></div>
+ </div>
+ <p class="sample">נתונים לדוגמה. אחרי החיבור יוצגו כאן הסרטונים האמיתיים.</p>
+</section>
+
+<!-- ============ SETTINGS ============ -->
+<section class="view set" id="v-settings">
+ <h1>הגדרות</h1>
+ <div class="set-grid">
+  <div class="panel box">
+   <h2>מחירים</h2>
+   <p>חל על כל הסרטונים. סרטון שכבר חושב לא משתנה בחודש שנסגר.</p>
+   <div class="field money">
+    <label class="label" for="p-up">העלאה בלבד, לסרטון</label>
+    <input type="number" id="p-up" min="0" step="1" inputmode="numeric"><i>₪</i>
+   </div>
+   <div class="field money">
+    <label class="label" for="p-social">כולל ניהול סושיאל, לסרטון</label>
+    <input type="number" id="p-social" min="0" step="1" inputmode="numeric"><i>₪</i>
+   </div>
+  </div>
+  <div class="panel box">
+   <h2>חשבונות מחוברים</h2>
+   <p>שום חשבון של הלקוח עוד לא חובר. החיבור יתבצע רק אחרי אישור.</p>
+   <div class="conn"><svg class="pf"><use href="#yt"/></svg><div><b>יוטיוב</b><small>ישירות דרך YouTube, הקובץ המקורי</small></div><span class="badge">לא מחובר</span></div>
+   <div class="conn"><svg class="pf"><use href="#ig"/></svg><div><b>אינסטגרם</b><small>דרך Buffer · Reels</small></div><span class="badge">לא מחובר</span></div>
+   <div class="conn"><svg class="pf"><use href="#tt"/></svg><div><b>טיקטוק</b><small>דרך Buffer</small></div><span class="badge">לא מחובר</span></div>
+   <div class="warn"><b>שים לב:</b> בתוכנית החינמית של Buffer אפשר להחזיק עד 10 פוסטים מתוזמנים בבת אחת. כל סרטון תופס שניים (אינסטגרם וטיקטוק), אז בפועל אפשר לתזמן 5 סרטונים קדימה.</div>
+  </div>
+ </div>
+</section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PF={yt:{name:'יוטיוב',via:'ישיר'},ig:{name:'אינסטגרם',via:'Buffer'},tt:{name:'טיקטוק',via:'Buffer'}};
+const ico=k=>`<svg class="pf" aria-hidden="true"><use href="#${k}"/></svg>`;
+const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const pad=n=>String(n).padStart(2,'0');
+const fmtDate=d=>`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
+const fmtTime=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const fmtSize=b=>b>=1e9?(b/1e9).toFixed(2)+' GB':(b/1e6).toFixed(0)+' MB';
+const fmtDur=s=>`${Math.floor(s/60)}:${pad(Math.round(s%60))}`;
+
+const seed=[
+ ['למה מדליקים נר חנוכה דווקא בפתח הבית','hanukka_petach_final.mp4','2026-12-16T20:00','social',{yt:'done',ig:'done',tt:'done'}],
+ ['שלוש דקות על אמונה בזמנים של חושך','emuna_3min_v4_FINAL.mov','2026-12-20T19:30','social',{yt:'sched',ig:'sched',tt:'sched'}],
+ ['שאלה מהקהל: מותר לעבוד בחול המועד?','qa_cholhamoed.mp4','2026-12-14T12:00','up',{yt:'done',ig:'done',tt:'fail'}],
+ ['פרשת וישב – יוסף והחלומות: איך מחזיקים חלום גדול כשכל המשפחה נגדך ולא מוותרים עליו גם אחרי שנים','vayeshev_yosef_long_cut_1080p.mp4','2026-12-11T21:00','up',{yt:'done',ig:'done',tt:'done'}],
+ ['ברכת הלבנה – קצר','birkat_halevana.mp4','2026-12-08T18:15','social',{yt:'done',ig:'done',tt:'done'}],
+ ['שלום בית במשפט אחד','shalom_bayit.mp4','2026-12-04T20:45','up',{yt:'done',ig:'done',tt:'done'}],
+ ['מה עושים כשהתפילה לא מרגישה כלום','tfila_reel_2.mp4','2026-12-02T09:00','up',{yt:'done',ig:'done',tt:'done'}],
+ ['פרשת וירא – הכנסת אורחים','vayera_orchim.mp4','2026-11-27T20:00','social',{yt:'done',ig:'done',tt:'done'}],
+ ['לימוד יומי: הלכות שבת, שיעור 12','shabbat_12.mp4','2026-11-20T21:30','up',{yt:'done',ig:'done',tt:'done'}],
+ ['למה דווקא שמחה?','simcha.mp4','2026-11-12T19:00','up',{yt:'done',ig:'done',tt:'done'}]
+];
+const hot=self.claude?.hot;
+let S;
+function start(d){
+ S=d&&d.videos?d:{
+  prices:{up:10,social:15},
+  videos:seed.map((r,i)=>({id:i+1,title:r[0],file:r[1],at:r[2],svc:r[3],st:r[4]})),
+  month:'2026-12',filter:'all',q:''
+ };
+ hot?.snapshot(()=>({prices:S.prices,videos:S.videos,month:S.month,filter:S.filter,q:S.q}));
+ $('p-up').value=S.prices.up;$('p-social').value=S.prices.social;$('q').value=S.q;
+ route();renderDash();resetUpload();
+}
+
+/* ---------- routing ---------- */
+function route(){
+ const v=['upload','dashboard','settings'].includes(location.hash.slice(1))?location.hash.slice(1):'upload';
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(v==='dashboard')renderDash();
+}
+addEventListener('hashchange',route);
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+
+/* ---------- dashboard ---------- */
+const priceOf=v=>S.prices[v.svc];
+const vDate=v=>new Date(v.at);
+function vStatus(v){const s=Object.values(v.st);if(s.includes('fail'))return 'fail';if(s.includes('sched')||s.includes('up'))return 'sched';return 'done'}
+const stLabel={done:'עלה',sched:'מתוזמן',fail:'נכשל',up:'עולה…'};
+const MARK={done:'<em><svg class="m" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></em>',sched:'<svg class="m" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',fail:'<em>נכשל</em>',up:'<em>…</em>'};
+function summary(v){const e=Object.entries(v.st),f=e.filter(([,x])=>x==='fail').map(([k])=>PF[k].name);
+ if(f.length)return `נכשל ב${f.join(' וב')}`;if(e.some(([,x])=>x==='up'))return 'עולה עכשיו…';if(e.some(([,x])=>x==='sched'))return 'מתוזמן';return e.length===3?'עלה לכל הרשתות':'עלה'}
+
+function renderDash(){
+ const [y,m]=S.month.split('-').map(Number);
+ $('m-name').textContent=`${MONTHS[m-1]} ${y}`;
+ const inM=S.videos.filter(v=>{const d=vDate(v);return d.getFullYear()===y&&d.getMonth()+1===m});
+ const billable=inM.filter(v=>vStatus(v)!=='sched');
+ const nUp=billable.filter(v=>v.svc==='up').length,nSo=billable.filter(v=>v.svc==='social').length;
+ const total=nUp*S.prices.up+nSo*S.prices.social;
+ const pend=inM.filter(v=>vStatus(v)==='sched').reduce((a,v)=>a+priceOf(v),0);
+ $('e-total').textContent=total.toLocaleString('he-IL');
+ $('e-break').innerHTML=`
+  <div><span>העלאה בלבד · <bdi class="n">${nUp} × ${S.prices.up} ₪</bdi></span><bdi class="n">${nUp*S.prices.up} ₪</bdi></div>
+  <div><span>כולל סושיאל · <bdi class="n">${nSo} × ${S.prices.social} ₪</bdi></span><bdi class="n">${nSo*S.prices.social} ₪</bdi></div>
+  ${pend?`<div><span>יתווסף כשהמתוזמנים יעלו</span><bdi class="n">+${pend} ₪</bdi></div>`:''}`;
+ const c=k=>inM.filter(v=>vStatus(v)===k).length;
+ $('stats').innerHTML=`
+  <div class="panel stat"><b class="num">${c('done')}</b><span>עלו</span></div>
+  <div class="panel stat"><b class="num">${c('sched')}</b><span>מתוזמנים</span></div>
+  <div class="panel stat ${c('fail')?'alert':''}"><b class="num">${c('fail')}</b><span>דורשים טיפול</span></div>
+  <div class="panel wide"><div class="price-inline"><span>העלאה בלבד <b><bdi class="n">${S.prices.up} ₪</bdi></b></span><span>כולל סושיאל <b><bdi class="n">${S.prices.social} ₪</bdi></b></span></div><a class="link" href="#settings" style="text-decoration:none">עריכת מחירים</a></div>`;
+ const F=[['all','הכול'],['sched','מתוזמנים'],['fail','נכשלו']];
+ $('filters').innerHTML=F.map(([k,t])=>`<button data-f="${k}" aria-pressed="${S.filter===k}">${t}</button>`).join('');
+ const q=S.q.trim();
+ const rows=inM.filter(v=>(S.filter==='all'||vStatus(v)===S.filter)&&(!q||v.title.includes(q)||v.file.includes(q))).sort((a,b)=>vDate(b)-vDate(a));
+ if(!inM.length){$('tbl').innerHTML=`<div class="empty"><b>אין סרטונים ב${MONTHS[m-1]}</b><span>כשהרב יהושע יעלה סרטון, הוא יופיע כאן עם הסטטוס של כל רשת.</span><a class="btn primary" href="#upload" style="text-decoration:none">העלאת סרטון</a></div>`;return}
+ if(!rows.length){$('tbl').innerHTML=`<div class="empty"><b>אין סרטונים שמתאימים לסינון</b><button class="btn ghost" id="clear">ניקוי הסינון</button></div>`;return}
+ $('tbl').innerHTML=`<table class="stack"><thead><tr><th>סרטון</th><th>מועד</th><th>רשתות</th><th>שירות</th><th>סכום</th></tr></thead><tbody>${rows.map(v=>{const d=vDate(v),s=vStatus(v);return`<tr>
+  <td><div class="vt">${esc(v.title)}</div><div class="vf">${esc(v.file)}</div></td>
+  <td class="when"><bdi class="n">${fmtDate(d)}</bdi><small>${s==='sched'?'יעלה ב-':'עלה ב-'}<bdi class="n">${fmtTime(d)}</bdi></small></td>
+  <td><div class="sts">${Object.entries(v.st).map(([k,x])=>`<span class="st ${x}" title="${PF[k].name}: ${stLabel[x]}" aria-label="${PF[k].name}: ${stLabel[x]}">${ico(k)}${MARK[x]}</span>`).join('')}</div><div class="sum ${s}">${summary(v)}${s==='fail'?` <button class="link" data-retry="${v.id}">ניסיון חוזר</button>`:''}</div></td>
+  <td><select data-svc="${v.id}" aria-label="סוג שירות"><option value="up"${v.svc==='up'?' selected':''}>העלאה בלבד</option><option value="social"${v.svc==='social'?' selected':''}>כולל סושיאל</option></select></td>
+  <td class="amt"><bdi class="n">${priceOf(v)} ₪</bdi></td></tr>`}).join('')}</tbody></table>`;
+}
+$('m-prev').onclick=()=>shiftM(-1);$('m-next').onclick=()=>shiftM(1);
+function shiftM(n){let [y,m]=S.month.split('-').map(Number);m+=n;if(m<1){m=12;y--}if(m>12){m=1;y++}S.month=`${y}-${pad(m)}`;renderDash()}
+$('filters').onclick=e=>{const b=e.target.closest('[data-f]');if(b){S.filter=b.dataset.f;renderDash()}};
+$('q').oninput=e=>{S.q=e.target.value;renderDash()};
+$('tbl').onclick=e=>{
+ if(e.target.id==='clear'){S.filter='all';S.q='';$('q').value='';renderDash();return}
+ const r=e.target.closest('[data-retry]');if(!r)return;
+ const v=S.videos.find(x=>x.id==r.dataset.retry);
+ for(const k in v.st)if(v.st[k]==='fail')v.st[k]='up';renderDash();toast('מנסה להעלות שוב…');
+ setTimeout(()=>{for(const k in v.st)if(v.st[k]==='up')v.st[k]='done';renderDash();toast('הסרטון עלה לכל הרשתות')},1800);
+};
+$('tbl').onchange=e=>{const s=e.target.closest('[data-svc]');if(!s)return;S.videos.find(x=>x.id==s.dataset.svc).svc=s.value;renderDash()};
+
+/* ---------- settings ---------- */
+for(const k of ['up','social'])$('p-'+k).oninput=e=>{const n=Math.max(0,Math.round(+e.target.value||0));S.prices[k]=n;renderDash()};
+
+/* ---------- upload ---------- */
+const DEMO={
+ title:{yt:'למה מדליקים נר חנוכה דווקא בפתח הבית? | הרב יהושע'},
+ text:{
+  yt:'למה חז״ל קבעו שנר חנוכה יעמוד דווקא בפתח, מול הרחוב, ולא בתוך הבית?\nבשיעור קצר הרב יהושע מסביר את הרעיון של פרסומי ניסא, ומה הוא אומר לנו על האור שכל אחד מאיתנו מוציא החוצה.\n\n#חנוכה #נרחנוכה #פרסומיניסא',
+  ig:'הנר שלך לא נועד רק לך 🕯️\nלמה מדליקים דווקא בפתח הבית? דקה וחצי עם הרב יהושע על האור שיוצא החוצה.\n\n#חנוכה #נרחנוכה #תורה #השראה',
+  tt:'למה נר חנוכה בפתח ולא בסלון? 🕯️ #חנוכה #יהדות #תורה'
+ }
+};
+const LIMIT={yt:5000,ig:2200,tt:2200};
+let up,stream;
+function resetUpload(){
+ up={file:null,tab:'yt',title:'',text:{yt:'',ig:'',tt:''},pf:{yt:true,ig:true,tt:true}};
+ $('up-step1').hidden=false;$('up-step2').hidden=true;$('up-step3').hidden=true;$('file').value='';
+ $('topic').value='';$('when-now').checked=true;$('svc-up').checked=true;$('dt-wrap').hidden=true;
+ const t=new Date(Date.now()+864e5);t.setHours(20,0,0,0);
+ $('dt').value=`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}T20:00`;
+}
+function pick(f){
+ up.file=f;
+ $('f-name').textContent=f.name;
+ const meta=[`<bdi class="n">${fmtSize(f.size)}</bdi>`];
+ if(f.real){
+  const url=URL.createObjectURL(f.real);
+  $('preview').innerHTML=`<video src="${url}" muted playsinline preload="metadata"></video>`;
+  const vd=$('preview').firstChild;
+  vd.onloadedmetadata=()=>{$('f-meta').innerHTML=meta.concat(`<bdi class="n">${vd.videoWidth}×${vd.videoHeight}</bdi>`,`<bdi class="n">${fmtDur(vd.duration)}</bdi>`).join('<span aria-hidden="true">·</span>')};
+  if(f.size>1e9)toast('הקובץ גדול מ-1GB. טיקטוק ואינסטגרם עלולים לסרב לו.');
+ }else{
+  $('preview').innerHTML=`<div class="thumb">${ico('yt')}</div>`;
+  meta.push('<bdi class="n">1080×1920</bdi>','<bdi class="n">1:34</bdi>');
+ }
+ $('f-meta').innerHTML=meta.join('<span aria-hidden="true">·</span>');
+ $('up-step1').hidden=true;$('up-step2').hidden=false;
+ renderPf();renderTabs();write();
+}
+$('file').onchange=e=>{const f=e.target.files[0];if(f)pick({name:f.name,size:f.size,real:f})};
+$('demo-file').onclick=e=>{e.preventDefault();pick({name:'hanukka_petach_final.mp4',size:412e6})};
+$('replace').onclick=()=>{stopWrite();resetUpload()};
+const drop=$('drop');
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('video'))pick({name:f.name,size:f.size,real:f});else toast('צריך קובץ וידאו, MP4 או MOV')};
+
+function renderTabs(){
+ $('tabs').innerHTML=Object.keys(PF).map(k=>`<button role="tab" data-t="${k}" aria-selected="${up.tab===k}">${ico(k)}${PF[k].name}</button>`).join('');
+ renderBody();
+}
+function renderBody(){
+ const k=up.tab;
+ if(stream&&!up.text[k]&&!(k==='yt'&&up.title)){$('tab-body').innerHTML='<div class="skel" style="width:70%;height:44px;margin-top:16px"></div><div class="skel"></div><div class="skel" style="width:85%"></div><div class="skel" style="width:60%"></div>';return}
+ $('tab-body').innerHTML=(k==='yt'?`<div class="field"><label class="label" for="t-title">כותרת</label><input type="text" id="t-title" value="${esc(up.title)}"><div class="count" id="c-title"></div></div>`:'')+
+ `<div class="field"><label class="label" for="t-text">${k==='yt'?'תיאור':'כיתוב'}</label><textarea id="t-text" rows="6">${esc(up.text[k])}</textarea><div class="count" id="c-text"></div></div>`;
+ counts();
+}
+function counts(){
+ const k=up.tab,t=$('t-text'),ti=$('t-title');
+ if(t){const n=t.value.length;$('c-text').textContent=`${n} / ${LIMIT[k]}`;$('c-text').classList.toggle('over',n>LIMIT[k])}
+ if(ti){const n=ti.value.length;$('c-title').textContent=`${n} / 100`;$('c-title').classList.toggle('over',n>100)}
+}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){up.tab=b.dataset.t;renderTabs()}};
+$('tab-body').oninput=e=>{if(e.target.id==='t-title')up.title=e.target.value;if(e.target.id==='t-text')up.text[up.tab]=e.target.value;counts()};
+
+function write(){
+ stopWrite();
+ up.title='';up.text={yt:'',ig:'',tt:''};
+ const jobs=[['title',null,DEMO.title.yt],...Object.keys(PF).map(k=>['text',k,DEMO.text[k]])];
+ let j=0,i=0;
+ $('ai-state').hidden=false;$('ai-stop').hidden=false;$('ai-go').hidden=true;
+ stream=setInterval(()=>{
+  const [f,k,s]=jobs[j];i+=3;
+  if(f==='title')up.title=s.slice(0,i);else up.text[k]=s.slice(0,i);
+  if(i>=s.length){j++;i=0}
+  const el=f==='title'?$('t-title'):(k===up.tab?$('t-text'):null);
+  if(el)el.value=f==='title'?up.title:up.text[k];else if(k===up.tab||f==='title')renderBody();
+  counts();
+  if(j>=jobs.length)stopWrite();
+ },28);
+ renderBody();
+}
+function stopWrite(){if(stream){clearInterval(stream);stream=null}$('ai-state').hidden=true;$('ai-stop').hidden=true;$('ai-go').hidden=false;if(up)renderBody()}
+$('ai-stop').onclick=stopWrite;
+$('ai-go').onclick=write;
+
+function renderPf(){
+ $('pf-list').innerHTML=Object.keys(PF).map(k=>`<label class="pf-row"><input type="checkbox" id="pf-${k}" data-p="${k}"${up.pf[k]?' checked':''}>${ico(k)}<b>${PF[k].name}</b><span class="via">${PF[k].via}</span></label>`).join('');
+ pubLabel();
+}
+$('pf-list').onchange=e=>{const k=e.target.dataset.p;if(k){up.pf[k]=e.target.checked;pubLabel()}};
+for(const r of document.querySelectorAll('[name=when]'))r.onchange=()=>{$('dt-wrap').hidden=!$('when-later').checked;pubLabel()};
+$('dt').oninput=pubLabel;
+function pubLabel(){
+ const n=Object.values(up.pf).filter(Boolean).length,later=$('when-later').checked;
+ const b=$('publish');
+ if(!n){b.disabled=true;b.textContent='צריך לבחור לפחות רשת אחת';$('pub-note').textContent='';return}
+ const d=new Date($('dt').value);
+ if(later&&!(d>new Date())){b.disabled=true;b.textContent='צריך לבחור מועד עתידי';$('pub-note').textContent='';return}
+ b.disabled=false;
+ b.textContent=later?`תזמון ל-${n===3?'3 רשתות':n===1?'רשת אחת':n+' רשתות'}`:`העלאה עכשיו ל-${n===3?'3 רשתות':n===1?'רשת אחת':n+' רשתות'}`;
+ $('pub-note').innerHTML=later?`יעלה ב-<bdi class="n">${fmtDate(d)}</bdi> בשעה <bdi class="n">${fmtTime(d)}</bdi>`:'אפשר לבטל עד שההעלאה מסתיימת';
+}
+$('publish').onclick=()=>{
+ stopWrite();
+ const later=$('when-later').checked,at=later?$('dt').value:(()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${fmtTime(d)}`})();
+ const st={};for(const k in up.pf)if(up.pf[k])st[k]=later?'sched':'up';
+ const v={id:Date.now(),title:up.title||up.file.name,file:up.file.name,at,svc:$('svc-social').checked?'social':'up',st};
+ S.videos.push(v);S.month=at.slice(0,7);
+ if(!later)setTimeout(()=>{for(const k in v.st)v.st[k]='done';renderDash();toast('הסרטון עלה לכל הרשתות שנבחרו')},3500);
+ const names=Object.keys(st).map(k=>PF[k].name).join(', ');
+ $('done-title').textContent=later?'הסרטון מתוזמן':'הסרטון בדרך';
+ $('done-text').innerHTML=later?`יעלה ל${esc(names)} ב-<bdi class="n">${fmtDate(new Date(at))}</bdi> בשעה <bdi class="n">${fmtTime(new Date(at))}</bdi>.`:`מעלים עכשיו ל${esc(names)}. אפשר לסגור את המסך, ההעלאה ממשיכה גם בלעדיך.`;
+ $('up-step2').hidden=true;$('up-step3').hidden=false;
+ renderDash();
+};
+$('another').onclick=resetUpload;
+
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

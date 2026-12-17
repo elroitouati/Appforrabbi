@@ -1,0 +1,57 @@
+{
+  "expo": {
+    "name": "מעלה הסרטונים",
+    "slug": "rav-video-uploader",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.elroi.ravuploader",
+      "infoPlist": {
+        "ExpoLocalization_forcesRTL": true
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#15130F",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "package": "com.elroi.ravuploader"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-localization",
+        {
+          "forcesRTL": true
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#e7e4df",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120,
+          "dark": {
+            "backgroundColor": "#171513"
+          }
+        }
+      ]
+    ],
+    "scheme": "ravuploader",
+    "extra": {
+      "forcesRTL": true,
+      "eas": {
+        "projectId": "36320b66-6994-4659-a3de-cb656b62fe98"
+      }
+    },
+    "owner": "elroi_touati"
+  }
+}
