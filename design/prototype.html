@@ -98,6 +98,27 @@ main{max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 64px}
 .tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;min-height:44px;font-weight:700;color:var(--ink-2);cursor:pointer;display:flex;align-items:center;gap:8px;margin-bottom:-1px}
 .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
 .pf{width:18px;height:18px;flex:none}
+.one{max-width:680px;margin:0 auto;display:grid;gap:16px}
+.pipe{list-style:none;margin:0;padding:16px 16px 4px;display:grid;gap:12px}
+.pipe li{display:flex;gap:12px;align-items:center;color:var(--ink-3);font-size:16px}
+.pipe .s{width:22px;height:22px;border-radius:50%;border:2px solid var(--line-2);flex:none;display:grid;place-items:center}
+.pipe .s svg{width:13px;height:13px;fill:none;stroke:var(--on-ink);stroke-width:3;visibility:hidden}
+.pipe li.on{color:var(--ink);font-weight:700}
+.pipe li.on .s{border-color:var(--brick);border-top-color:transparent;animation:spin .8s linear infinite}
+.pipe li.ok{color:var(--ink-2)}
+.pipe li.ok .s{background:var(--ok);border-color:var(--ok)}.pipe li.ok .s svg{visibility:visible}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.pipe li.on .s{animation:none;border-top-color:var(--brick)}}
+.heard{margin:8px 16px 16px;padding:12px;border-radius:var(--r-m);background:var(--panel-2);font-size:14px;color:var(--ink-2)}
+.heard b{color:var(--ink)}
+.go{width:100%;min-height:60px;font-size:18px}
+.one>.note{font-size:13px;color:var(--ink-3);margin:-6px 0 0;text-align:center}
+.more{border-top:1px solid var(--line);padding-top:12px}
+.more>summary{cursor:pointer;font-weight:700;color:var(--ink-2);min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary::before{content:'';width:8px;height:8px;border-inline-start:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(135deg);transition:transform .2s var(--ease)}
+.more[open]>summary::before{transform:rotate(45deg)}
+.more>.up-grid{margin-top:12px;grid-template-columns:minmax(0,1fr)}
 .writing{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink-2)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--brick);animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.25}}
@@ -234,7 +255,7 @@ td select{min-height:40px;border:1px solid var(--line-2);border-radius:var(--r-s
 <section class="view" id="v-upload">
  <div class="up-head">
   <h1>סרטון חדש</h1>
-  <p>מעלים את הקובץ הסופי, בודקים את הכותרת והתיאור, ובוחרים להעלות עכשיו או במועד אחר.</p>
+  <p>בוחרים את הסרטון הערוך ולוחצים על כפתור אחד. התמלול, הכותרת והתיאור נעשים לבד.</p>
  </div>
 
  <div id="up-step1">
@@ -248,9 +269,8 @@ td select{min-height:40px;border:1px solid var(--line-2);border-radius:var(--r-s
  </div>
 
  <div id="up-step2" hidden>
-  <div class="up-grid">
-   <div style="display:grid;gap:20px">
-    <div class="panel">
+  <div class="one">
+   <div class="panel">
      <div class="file">
       <div id="preview"></div>
       <div>
@@ -261,24 +281,31 @@ td select{min-height:40px;border:1px solid var(--line-2);border-radius:var(--r-s
      </div>
      <div class="keep" style="margin:0 16px 16px"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>הקובץ נשלח כמו שהוא.</b> אותו גודל ואותה איכות, בלי דחיסה מצדנו. כל רשת עדיין מעבדת סרטונים בעצמה, כמו בהעלאה ידנית.</span></div>
     </div>
-
-    <div class="panel ai">
+   <div class="panel">
+    <ol class="pipe" aria-live="polite">
+     <li id="p-tr"><span class="s"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>מתמלל את מה שנאמר בסרטון</li>
+     <li id="p-wr"><span class="s"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>כותב כותרת ותיאור לכל רשת</li>
+     <li id="p-ok"><span class="s"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>מוכן לשליחה</li>
+    </ol>
+    <p class="heard" id="heard" hidden><b>מה ה-AI שמע:</b> <span id="heard-t"></span></p>
+   </div>
+   <button class="btn primary go" id="publish"></button>
+   <p class="note" id="pub-note"></p>
+   <details class="more" id="more">
+    <summary>בדיקה ועריכה לפני השליחה (לא חובה)</summary>
+    <div class="up-grid">
+     <div class="panel ai">
      <div class="ai-top">
       <h2>כותרת ותיאור</h2>
       <span class="writing" id="ai-state" hidden><span class="dot"></span>ה-AI כותב…</span>
       <button class="btn ghost" id="ai-stop" hidden style="min-height:40px">עצירה</button>
       <button class="btn ghost" id="ai-go" style="min-height:40px"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg>כתיבה מחדש</button>
      </div>
-     <div class="field">
-      <label class="label" for="topic">במה עוסק הסרטון? (משפט אחד, עוזר ל-AI)</label>
-      <input type="text" id="topic" placeholder="למשל: למה מדליקים נר חנוכה דווקא בפתח הבית">
-     </div>
      <div class="tabs" role="tablist" id="tabs"></div>
      <div id="tab-body"></div>
     </div>
    </div>
-
-   <aside class="panel send">
+     <aside class="panel send">
     <h2>לאן ומתי</h2>
     <div class="pf-list" id="pf-list"></div>
     <div class="field">
@@ -299,9 +326,9 @@ td select{min-height:40px;border:1px solid var(--line-2);border-radius:var(--r-s
       <label><input type="radio" name="svc" id="svc-social" value="social">כולל ניהול סושיאל</label>
      </div>
     </div>
-    <button class="btn primary" id="publish"></button>
-    <p class="note" id="pub-note"></p>
    </aside>
+    </div>
+   </details>
   </div>
  </div>
 
@@ -312,7 +339,7 @@ td select{min-height:40px;border:1px solid var(--line-2);border-radius:var(--r-s
    <p id="done-text"></p>
    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px">
     <button class="btn primary" id="another">העלאת סרטון נוסף</button>
-    <a class="btn ghost" href="#dashboard" style="text-decoration:none">לדשבורד</a>
+    <a class="btn ghost" href="#dashboard" style="text-decoration:none;color:inherit">לדשבורד</a>
    </div>
   </div>
  </div>
@@ -493,11 +520,14 @@ const DEMO={
  }
 };
 const LIMIT={yt:5000,ig:2200,tt:2200};
-let up,stream;
+let up,stream,trT;
+const HEARD='״…אז למה דווקא בפתח? כי הנר הזה לא נועד רק לנו. חז״ל אומרים: מצווה להניחו על פתח ביתו מבחוץ, כדי שכל מי שעובר ברחוב יראה…״';
+function setPipe(k){const o=['tr','wr','ok'],i=o.indexOf(k);o.forEach((x,j)=>{const e=$('p-'+x);e.className=k==='ok'?'ok':j<i?'ok':j===i?'on':''})}
+function auto(){setPipe('tr');pubLabel();trT=setTimeout(()=>{$('heard-t').textContent=HEARD;$('heard').hidden=false;write()},1800)}
 function resetUpload(){
  up={file:null,tab:'yt',title:'',text:{yt:'',ig:'',tt:''},pf:{yt:true,ig:true,tt:true}};
  $('up-step1').hidden=false;$('up-step2').hidden=true;$('up-step3').hidden=true;$('file').value='';
- $('topic').value='';$('when-now').checked=true;$('svc-up').checked=true;$('dt-wrap').hidden=true;
+ clearTimeout(trT);setPipe(null);$('heard').hidden=true;$('more').open=false;$('when-now').checked=true;$('svc-up').checked=true;$('dt-wrap').hidden=true;
  const t=new Date(Date.now()+864e5);t.setHours(20,0,0,0);
  $('dt').value=`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}T20:00`;
 }
@@ -517,11 +547,11 @@ function pick(f){
  }
  $('f-meta').innerHTML=meta.join('<span aria-hidden="true">·</span>');
  $('up-step1').hidden=true;$('up-step2').hidden=false;
- renderPf();renderTabs();write();
+ renderPf();renderTabs();auto();
 }
 $('file').onchange=e=>{const f=e.target.files[0];if(f)pick({name:f.name,size:f.size,real:f})};
 $('demo-file').onclick=e=>{e.preventDefault();pick({name:'hanukka_petach_final.mp4',size:412e6})};
-$('replace').onclick=()=>{stopWrite();resetUpload()};
+$('replace').onclick=()=>{clearTimeout(trT);stopWrite();resetUpload()};
 const drop=$('drop');
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
 drop.ondragleave=()=>drop.classList.remove('over');
@@ -551,7 +581,7 @@ function write(){
  up.title='';up.text={yt:'',ig:'',tt:''};
  const jobs=[['title',null,DEMO.title.yt],...Object.keys(PF).map(k=>['text',k,DEMO.text[k]])];
  let j=0,i=0;
- $('ai-state').hidden=false;$('ai-stop').hidden=false;$('ai-go').hidden=true;
+ $('ai-state').hidden=false;$('ai-stop').hidden=false;$('ai-go').hidden=true;setPipe('wr');
  stream=setInterval(()=>{
   const [f,k,s]=jobs[j];i+=3;
   if(f==='title')up.title=s.slice(0,i);else up.text[k]=s.slice(0,i);
@@ -559,11 +589,11 @@ function write(){
   const el=f==='title'?$('t-title'):(k===up.tab?$('t-text'):null);
   if(el)el.value=f==='title'?up.title:up.text[k];else if(k===up.tab||f==='title')renderBody();
   counts();
-  if(j>=jobs.length)stopWrite();
+  if(j>=jobs.length){stopWrite();setPipe('ok');pubLabel()}
  },28);
  renderBody();
 }
-function stopWrite(){if(stream){clearInterval(stream);stream=null}$('ai-state').hidden=true;$('ai-stop').hidden=true;$('ai-go').hidden=false;if(up)renderBody()}
+function stopWrite(){if(stream){clearInterval(stream);stream=null;if(up&&up.file)setPipe('ok')}$('ai-state').hidden=true;$('ai-stop').hidden=true;$('ai-go').hidden=false;if(up)renderBody()}
 $('ai-stop').onclick=stopWrite;
 $('ai-go').onclick=write;
 
@@ -581,10 +611,14 @@ function pubLabel(){
  const d=new Date($('dt').value);
  if(later&&!(d>new Date())){b.disabled=true;b.textContent='צריך לבחור מועד עתידי';$('pub-note').textContent='';return}
  b.disabled=false;
- b.textContent=later?`תזמון ל-${n===3?'3 רשתות':n===1?'רשת אחת':n+' רשתות'}`:`העלאה עכשיו ל-${n===3?'3 רשתות':n===1?'רשת אחת':n+' רשתות'}`;
- $('pub-note').innerHTML=later?`יעלה ב-<bdi class="n">${fmtDate(d)}</bdi> בשעה <bdi class="n">${fmtTime(d)}</bdi>`:'אפשר לבטל עד שההעלאה מסתיימת';
+ const where=n===3?'לכל הרשתות':n===1?'לרשת אחת':`ל-${n} רשתות`;
+ b.textContent=later?`תזמון ${where}`:`שליחה ${where}`;
+ const busy=!$('p-ok').classList.contains('ok');
+ $('pub-note').innerHTML=(later?`יעלה ב-<bdi class="n">${fmtDate(d)}</bdi> בשעה <bdi class="n">${fmtTime(d)}</bdi>. `:'')+(busy?'אפשר ללחוץ כבר עכשיו. הכותרת והתיאור יושלמו לבד לפני ההעלאה.':'הכותרת והתיאור מוכנים. אין צורך לכתוב כלום.');
 }
 $('publish').onclick=()=>{
+ clearTimeout(trT);
+ if(stream||!up.title){stopWrite();up.title=DEMO.title.yt;for(const k in DEMO.text)up.text[k]=DEMO.text[k]}
  stopWrite();
  const later=$('when-later').checked,at=later?$('dt').value:(()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${fmtTime(d)}`})();
  const st={};for(const k in up.pf)if(up.pf[k])st[k]=later?'sched':'up';
